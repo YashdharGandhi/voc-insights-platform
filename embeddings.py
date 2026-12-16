@@ -83,6 +83,7 @@ def run_embeddings(input_path='data/processed.csv'):
         'sample_queries': test_queries
     }
 
+    os.makedirs('outputs', exist_ok=True)
     with open('outputs/embeddings_metadata.json', 'w') as f:
         json.dump(metadata, f, indent=2)
 

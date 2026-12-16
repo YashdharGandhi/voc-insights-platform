@@ -13,8 +13,7 @@ from sentence_transformers import SentenceTransformer
 # ─── PAGE CONFIG ─────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="VoC Insights Platform",
-    page_icon="📋",
-    layout="wide",
+        layout="wide",
     initial_sidebar_state="expanded"
 )
 
@@ -202,20 +201,20 @@ page = st.sidebar.radio(
 
 st.sidebar.markdown("---")
 st.sidebar.markdown("**Pipeline Status**")
-st.sidebar.success(f"✅ {len(df):,} contacts loaded")
+st.sidebar.success(f"{len(df):,} contacts loaded")
 
 if has_confidence:
-    st.sidebar.success("✅ Intent classification complete")
+    st.sidebar.success("Intent classification complete")
 else:
     st.sidebar.warning("⏳ Intent classification pending")
 
 if has_sentiment:
-    st.sidebar.success("✅ Sentiment analysis complete")
+    st.sidebar.success("Sentiment analysis complete")
 else:
     st.sidebar.warning("⏳ Sentiment analysis pending")
 
 if has_root_cause:
-    st.sidebar.success("✅ Root cause analysis complete")
+    st.sidebar.success("Root cause analysis complete")
 else:
     st.sidebar.warning("⏳ Root cause pending")
 
@@ -226,14 +225,14 @@ except Exception:
     ollama_available = False
 
 if ollama_available:
-    st.sidebar.success("✅ Local LLM (Ollama) connected")
+    st.sidebar.success("Local LLM (Ollama) connected")
 else:
-    st.sidebar.warning("⚠️ Ollama not running")
+    st.sidebar.warning("Ollama not running")
 
 # ─── PAGE 1: EXECUTIVE SUMMARY ───────────────────────────────────────────────
 if page == "Executive Summary":
     st.title("Voice of Customer Analytics Platform")
-    st.markdown("### Executive Summary — Customer Insight Dashboard")
+    st.markdown("### Executive Summary: Customer Insight Dashboard")
     insight_box(
         "This dashboard presents an end-to-end analysis of 24,611 customer support contacts, "
         "covering intent classification, sentiment analysis, root cause identification, and "
@@ -280,7 +279,7 @@ if page == "Executive Summary":
         insight_box(
             f"Account Access and General Enquiry together account for "
             f"{round((df['intent_label'].isin(['Account Access','General Enquiry']).sum()/len(df))*100,1)}% "
-            f"of all contacts — the primary drivers of contact volume."
+            f"of all contacts, the primary drivers of contact volume."
         )
 
     with col2:
@@ -307,20 +306,20 @@ if page == "Executive Summary":
         st.markdown("#### Top Contact Drivers")
         for intent, count in df['intent_label'].value_counts().head(3).items():
             pct = round(count / len(df) * 100, 1)
-            st.markdown(f"**{intent}** — {count:,} contacts ({pct}%)")
+            st.markdown(f"**{intent}**: {count:,} contacts ({pct}%)")
 
     with col2:
         st.markdown("#### Highest Risk Areas")
         if has_sentiment:
             neg_by_intent = df[df['sentiment'] == 'Negative']['intent_label'].value_counts().head(3)
             for intent, count in neg_by_intent.items():
-                st.markdown(f"**{intent}** — {count:,} negative contacts")
+                st.markdown(f"**{intent}**: {count:,} negative contacts")
 
     with col3:
         st.markdown("#### Quick Automation Wins")
         for intent in ['Account Access', 'Delivery Issue', 'General Enquiry']:
             count = len(df[df['intent_label'] == intent])
-            st.markdown(f"**{intent}** — {count:,} contacts")
+            st.markdown(f"**{intent}**: {count:,} contacts")
 
 # ─── PAGE 2: INTENT ANALYSIS ─────────────────────────────────────────────────
 elif page == "Intent Analysis":
@@ -350,7 +349,7 @@ elif page == "Intent Analysis":
     col1, col2 = st.columns(2)
 
     with col1:
-        st.markdown('<div class="section-header">Intent Distribution — Volume</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">Intent Distribution by Volume</div>', unsafe_allow_html=True)
         fig = px.bar(intent_counts, x='Intent', y='Count',
                     color='Count', color_continuous_scale='Blues', text='Count')
         fig.update_traces(textposition='outside')
@@ -388,16 +387,16 @@ elif page == "Intent Analysis":
         )
 
     st.markdown("---")
-    st.markdown('<div class="section-header">Intent Volume — Full Table</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">Intent Volume: Full Table</div>', unsafe_allow_html=True)
     st.dataframe(intent_counts, use_container_width=True, hide_index=True)
 
 # ─── PAGE 3: SENTIMENT ANALYSIS ──────────────────────────────────────────────
 elif page == "Sentiment Analysis":
     st.title("Sentiment Analysis")
     insight_box(
-        "Sentiment was classified using DistilBERT fine-tuned on SST-2 "
-        "(distilbert-base-uncased-finetuned-sst-2-english). The model assigns Positive or Negative "
-        "sentiment to each contact. The high Neutral-equivalent rate reflects the transactional "
+        "Sentiment was classified using a RoBERTa model trained on social media text "
+        "(cardiffnlp/twitter-roberta-base-sentiment-latest), which assigns Positive, Neutral or "
+        "Negative to each contact. The high Neutral rate reflects the transactional "
         "nature of customer support language. A domain-specific fine-tuned model would improve "
         "sentiment granularity in a production deployment."
     )
@@ -452,7 +451,7 @@ elif page == "Sentiment Analysis":
     )
 
     st.markdown("---")
-    st.markdown('<div class="section-header">Sentiment by Intent — Detailed Breakdown</div>', unsafe_allow_html=True)
+    st.markdown('<div class="section-header">Sentiment by Intent: Detailed Breakdown</div>', unsafe_allow_html=True)
     pivot = df.groupby(['intent_label', 'sentiment']).size().unstack(fill_value=0)
     pivot['Total'] = pivot.sum(axis=1)
     if 'Negative' in pivot.columns:
@@ -546,7 +545,7 @@ elif page == "Contact Drivers & Root Cause Analysis":
         st.plotly_chart(fig, use_container_width=True, key="rc_treemap")
         insight_box(
             "The treemap reveals that Account Access and General Enquiry dominate the contact "
-            "landscape, with each exhibiting a single dominant root cause — indicating highly "
+            "landscape, with each exhibiting a single dominant root cause, indicating highly "
             "repeatable, automatable contact types. Complaint and Payment Issue contacts, "
             "by contrast, show more distributed root causes requiring nuanced human handling."
         )
@@ -615,7 +614,7 @@ elif page == "Chatbot & Self-Service Opportunities":
     insight_box(
         "Account Access represents the single largest automation opportunity with an estimated "
         "4,080 contacts deflectable at high confidence. Combined with Delivery Issue tracking "
-        "automation, these two intents alone account for 5,433 deflectable contacts — "
+        "automation, these two intents alone account for 5,433 deflectable contacts, "
         "representing 42% of the total automation opportunity."
     )
 
@@ -624,22 +623,22 @@ elif page == "Chatbot & Self-Service Opportunities":
 
     col1, col2, col3 = st.columns(3)
     with col1:
-        st.markdown("#### Phase 1 — Quick Wins")
+        st.markdown("#### Phase 1: Quick Wins")
         st.markdown("*High confidence, high volume*")
-        st.markdown("- **Password Reset / Account Access** — 4,080 deflections")
-        st.markdown("- **Order Tracking** — 1,353 deflections")
+        st.markdown("- **Password Reset / Account Access**: 4,080 deflections")
+        st.markdown("- **Order Tracking**: 1,353 deflections")
         st.markdown("- **Estimated timeline**: 4–6 weeks")
     with col2:
-        st.markdown("#### Phase 2 — Medium Term")
+        st.markdown("#### Phase 2: Medium Term")
         st.markdown("*Medium confidence, high volume*")
-        st.markdown("- **General FAQ Chatbot** — 2,786 deflections")
-        st.markdown("- **Refund Status Checker** — 1,305 deflections")
+        st.markdown("- **General FAQ Chatbot**: 2,786 deflections")
+        st.markdown("- **Refund Status Checker**: 1,305 deflections")
         st.markdown("- **Estimated timeline**: 8–12 weeks")
     with col3:
-        st.markdown("#### Phase 3 — Complex Cases")
+        st.markdown("#### Phase 3: Complex Cases")
         st.markdown("*Triage + human handoff*")
-        st.markdown("- **Payment Issues** — triage only")
-        st.markdown("- **Complaints** — sentiment routing")
+        st.markdown("- **Payment Issues**: triage only")
+        st.markdown("- **Complaints**: sentiment routing")
         st.markdown("- **Estimated timeline**: 12–16 weeks")
 
     st.markdown("---")
@@ -661,20 +660,20 @@ elif page == "Custom Analysis":
     st.markdown("""
     <div class="insight-box">
     <strong>Filter Guide</strong><br><br>
-    <strong>Intent Category</strong> — The classified purpose of the customer contact:<br>
-    &nbsp;&nbsp;• <em>Account Access</em> — login, password reset, registration issues<br>
-    &nbsp;&nbsp;• <em>Delivery Issue</em> — order tracking, late or missing deliveries<br>
-    &nbsp;&nbsp;• <em>General Enquiry</em> — information requests, general questions<br>
-    &nbsp;&nbsp;• <em>Refund Query</em> — refund status, eligibility, billing disputes<br>
-    &nbsp;&nbsp;• <em>Payment Issue</em> — failed payments, card problems<br>
-    &nbsp;&nbsp;• <em>Order Amendment</em> — address changes, order modifications<br>
-    &nbsp;&nbsp;• <em>Cancellation Request</em> — subscription or order cancellations<br>
-    &nbsp;&nbsp;• <em>Complaint</em> — service dissatisfaction, formal complaints<br>
-    &nbsp;&nbsp;• <em>New Order</em> — placing new orders<br>
-    &nbsp;&nbsp;• <em>Account Query</em> — invoice, billing account questions<br><br>
-    <strong>Sentiment</strong> — Model-assigned emotional tone: Positive, Neutral, or Negative.<br><br>
-    <strong>Root Cause</strong> — The operational driver behind the contact, mapped from intent and keywords.<br><br>
-    <strong>Classifier Confidence</strong> — Minimum threshold for intent classification certainty (0.0–1.0).
+    <strong>Intent Category</strong>: The classified purpose of the customer contact:<br>
+    &nbsp;&nbsp;• <em>Account Access</em>: login, password reset, registration issues<br>
+    &nbsp;&nbsp;• <em>Delivery Issue</em>: order tracking, late or missing deliveries<br>
+    &nbsp;&nbsp;• <em>General Enquiry</em>: information requests, general questions<br>
+    &nbsp;&nbsp;• <em>Refund Query</em>: refund status, eligibility, billing disputes<br>
+    &nbsp;&nbsp;• <em>Payment Issue</em>: failed payments, card problems<br>
+    &nbsp;&nbsp;• <em>Order Amendment</em>: address changes, order modifications<br>
+    &nbsp;&nbsp;• <em>Cancellation Request</em>: subscription or order cancellations<br>
+    &nbsp;&nbsp;• <em>Complaint</em>: service dissatisfaction, formal complaints<br>
+    &nbsp;&nbsp;• <em>New Order</em>: placing new orders<br>
+    &nbsp;&nbsp;• <em>Account Query</em>: invoice, billing account questions<br><br>
+    <strong>Sentiment</strong>: Model-assigned emotional tone: Positive, Neutral, or Negative.<br><br>
+    <strong>Root Cause</strong>: The operational driver behind the contact, mapped from intent and keywords.<br><br>
+    <strong>Classifier Confidence</strong>: Minimum threshold for intent classification certainty (0.0–1.0).
     Higher values return only high-confidence classifications.
     </div>
     """, unsafe_allow_html=True)
@@ -814,7 +813,7 @@ elif page == "Custom Analysis":
     col1, col2 = st.columns(2)
 
     with col1:
-        st.markdown('<div class="section-header">Intent Distribution — Filtered</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">Intent Distribution: Filtered</div>', unsafe_allow_html=True)
         fi_counts = filtered['intent_label'].value_counts().reset_index()
         fi_counts.columns = ['Intent', 'Count']
         fig = px.bar(fi_counts, x='Count', y='Intent', orientation='h',
@@ -826,7 +825,7 @@ elif page == "Custom Analysis":
 
     with col2:
         if has_sentiment:
-            st.markdown('<div class="section-header">Sentiment Distribution — Filtered</div>', unsafe_allow_html=True)
+            st.markdown('<div class="section-header">Sentiment Distribution: Filtered</div>', unsafe_allow_html=True)
             fs_counts = filtered['sentiment'].value_counts().reset_index()
             fs_counts.columns = ['Sentiment', 'Count']
             fig = px.pie(fs_counts, values='Count', names='Sentiment',
@@ -837,7 +836,7 @@ elif page == "Custom Analysis":
     if has_root_cause:
         col1, col2 = st.columns(2)
         with col1:
-            st.markdown('<div class="section-header">Root Cause Breakdown — Filtered</div>', unsafe_allow_html=True)
+            st.markdown('<div class="section-header">Root Cause Breakdown: Filtered</div>', unsafe_allow_html=True)
             frc_counts = filtered['root_cause'].value_counts().reset_index()
             frc_counts.columns = ['Root Cause', 'Count']
             fig = px.bar(frc_counts.head(10), x='Count', y='Root Cause',
@@ -849,7 +848,7 @@ elif page == "Custom Analysis":
             st.plotly_chart(fig, use_container_width=True, key="custom_rc_bar")
 
         with col2:
-            st.markdown('<div class="section-header">Sentiment x Intent Heatmap — Filtered</div>', unsafe_allow_html=True)
+            st.markdown('<div class="section-header">Sentiment x Intent Heatmap: Filtered</div>', unsafe_allow_html=True)
             if has_sentiment and len(filtered) > 0:
                 heat_data = filtered.groupby(['intent_label', 'sentiment']).size().reset_index(name='count')
                 heat_pivot = heat_data.pivot(index='intent_label', columns='sentiment', values='count').fillna(0)
@@ -872,7 +871,7 @@ elif page == "Semantic Search":
         "which encodes customer contact text into 384-dimensional dense vector representations. "
         "Similarity is computed via cosine distance against a pre-built index of 3,000 contacts. "
         "This approach enables retrieval of semantically related contacts regardless of exact "
-        "keyword overlap — directly supporting chatbot training data curation and similar case "
+        "keyword overlap: directly supporting chatbot training data curation and similar case "
         "identification workflows."
     )
     st.markdown("---")
@@ -921,7 +920,7 @@ elif page == "Semantic Search":
             sentiment_icon = {'Positive': '[POS]', 'Neutral': '[NEU]', 'Negative': '[NEG]'}.get(sentiment_label, '')
 
             with st.expander(
-                f"#{rank} — {row['intent_label']} — Similarity: {score:.3f} {sentiment_icon}",
+                f"#{rank}: {row['intent_label']}: Similarity: {score:.3f} {sentiment_icon}",
                 expanded=(rank == 1)
             ):
                 col1, col2 = st.columns(2)

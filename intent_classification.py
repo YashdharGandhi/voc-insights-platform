@@ -69,6 +69,7 @@ def train_intent_classifier(input_path='data/processed.csv',
     with open(f'{model_dir}/classes.json', 'w') as f:
         json.dump(clf.classes_.tolist(), f)
 
+    os.makedirs('outputs', exist_ok=True)
     cm_df.to_csv('outputs/confusion_matrix.csv')
 
     with open('outputs/classification_report.json', 'w') as f:

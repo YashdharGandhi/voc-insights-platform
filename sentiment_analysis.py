@@ -17,7 +17,7 @@ def run_sentiment_analysis(input_path='data/processed.csv'):
     )
 
     print("Running sentiment analysis...")
-    print("This will take several minutes on CPU — please wait...")
+    print("This will take several minutes on CPU, please wait...")
 
     # Run in batches to manage memory
     texts = df['clean_text'].tolist()
@@ -52,6 +52,7 @@ def run_sentiment_analysis(input_path='data/processed.csv'):
 
     # Save
     df.to_csv(input_path, index=False)
+    os.makedirs('outputs', exist_ok=True)
     pivot.to_csv('outputs/sentiment_by_intent.csv')
     print("\nSentiment analysis complete. Data saved.")
 

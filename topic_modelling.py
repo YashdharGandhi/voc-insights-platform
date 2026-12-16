@@ -23,7 +23,7 @@ def run_topic_modelling(input_path='data/processed.csv'):
 
     # Generate embeddings
     print("Generating embeddings...")
-    print("This will take 10-15 minutes on CPU — please wait...")
+    print("This will take 10-15 minutes on CPU, please wait...")
     embeddings = embedding_model.encode(
         texts,
         show_progress_bar=True,
