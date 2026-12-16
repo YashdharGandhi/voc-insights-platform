@@ -36,7 +36,7 @@ The dataset is included in `data/customer_support.csv`, so there is nothing extr
 
 ## Run it on your computer
 
-You need [Python](https://www.python.org/downloads/) 3.10 or newer and [Git](https://git-scm.com/downloads). The first run downloads the language models (about 1 GB) and takes around 10 minutes on a laptop CPU; after that the dashboard opens straight away.
+You need [Python](https://www.python.org/downloads/) 3.10 or newer (tested on 3.14) and [Git](https://git-scm.com/downloads). The first run downloads the language models (about 1 GB) and takes around 10 minutes on a laptop CPU; after that the dashboard opens straight away.
 
 **1. Download the project and install what it needs**
 
